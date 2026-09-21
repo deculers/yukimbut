@@ -1,0 +1,636 @@
+--========================================================--
+-- ULTRA BLANK + TONG SOP EXTREME
+-- EXTREME PERFORMANCE / VISUAL CLEANER
+-- CHARACTER INVISIBLE
+-- FISH / ROD / TEXTURE CLEANER
+-- Roblox Studio / LocalScript
+--========================================================--
+
+repeat task.wait() until game:IsLoaded()
+
+--========================================================--
+-- SERVICES
+--========================================================--
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local StarterGui = game:GetService("StarterGui")
+
+local Player = Players.LocalPlayer
+local Terrain = Workspace:FindFirstChildOfClass("Terrain")
+
+--========================================================--
+-- SETTINGS
+--========================================================--
+
+local WORLD_INVISIBLE = true
+local WORLD_TRANSPARENCY = 1
+
+local DISABLE_VFX = true
+local DISABLE_LIGHTS = true
+local DISABLE_SHADOWS = true
+
+local HIDE_TEXTURES = true
+local DESTROY_TEXTURES = true
+
+local HIDE_CHARACTER = true
+local REMOVE_ACCESSORIES = true
+
+local DESTROY_FISH = true
+local DESTROY_FISHING_TOOLS = true
+
+local HIDE_FISH_POPUPS = true
+
+local FPS_CAP = 15
+
+--========================================================--
+-- FPS CAP
+--========================================================--
+
+pcall(function()
+	if setfpscap then
+		setfpscap(FPS_CAP)
+	end
+end)
+
+--========================================================--
+-- RENDER QUALITY
+--========================================================--
+
+pcall(function()
+	settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+end)
+
+--========================================================--
+-- LIGHTING CLEAN
+--========================================================--
+
+pcall(function()
+
+	Lighting.GlobalShadows = false
+	Lighting.EnvironmentDiffuseScale = 0
+	Lighting.EnvironmentSpecularScale = 0
+	Lighting.Brightness = 1
+	Lighting.FogEnd = 999999999
+
+	for _, obj in ipairs(Lighting:GetChildren()) do
+
+		if obj:IsA("PostEffect") then
+
+			pcall(function()
+				obj.Enabled = false
+			end)
+
+		elseif obj:IsA("Sky")
+			or obj:IsA("Atmosphere") then
+
+			pcall(function()
+				obj:Destroy()
+			end)
+
+		end
+
+	end
+
+end)
+
+--========================================================--
+-- TERRAIN / WATER
+--========================================================--
+
+if Terrain then
+
+	pcall(function()
+
+		Terrain.Decoration = false
+
+		Terrain.WaterWaveSize = 0
+		Terrain.WaterWaveSpeed = 0
+		Terrain.WaterReflectance = 0
+
+		-- TONG SOP:
+		-- Water dibuat invisible.
+		Terrain.WaterTransparency = 1
+
+	end)
+
+end
+
+--========================================================--
+-- CHARACTER CHECK
+--========================================================--
+
+local function isOwnCharacter(obj)
+
+	local character = Player.Character
+
+	if not character then
+		return false
+	end
+
+	return obj:IsDescendantOf(character)
+
+end
+
+--========================================================--
+-- FISH / ROD NAME CHECK
+--========================================================--
+
+local function isFishName(name)
+
+	local n = string.lower(name)
+
+	return
+		string.find(n, "fish")
+		or string.find(n, "ikan")
+		or string.find(n, "shark")
+		or string.find(n, "salmon")
+		or string.find(n, "tuna")
+		or string.find(n, "marlin")
+
+end
+
+local function isFishingName(name)
+
+	local n = string.lower(name)
+
+	return
+		string.find(n, "rod")
+		or string.find(n, "fishing")
+		or string.find(n, "pancing")
+
+end
+
+--========================================================--
+-- FISH POPUP CHECK
+--========================================================--
+
+local function isFishPopupName(name)
+
+	local n = string.lower(name)
+
+	return
+		string.find(n, "fish")
+		or string.find(n, "ikan")
+		or string.find(n, "caught")
+		or string.find(n, "reward")
+		or string.find(n, "rare")
+		or string.find(n, "epic")
+		or string.find(n, "legendary")
+		or string.find(n, "secret")
+		or string.find(n, "mythic")
+
+end
+
+--========================================================--
+-- CHARACTER CLEANER
+--========================================================--
+
+local function hideCharacter(character)
+
+	if not HIDE_CHARACTER then
+		return
+	end
+
+	for _, obj in ipairs(character:GetDescendants()) do
+
+		if obj:IsA("Humanoid")
+			or obj:IsA("HumanoidRootPart")
+			or obj:IsA("Animator")
+			or obj:IsA("Script")
+			or obj:IsA("LocalScript") then
+
+			continue
+		end
+
+		if obj:IsA("Accessory") then
+
+			if REMOVE_ACCESSORIES then
+
+				pcall(function()
+					obj:Destroy()
+				end)
+
+			end
+
+		elseif obj:IsA("BasePart") then
+
+			pcall(function()
+
+				obj.LocalTransparencyModifier = 1
+				obj.CastShadow = false
+
+			end)
+
+		elseif obj:IsA("Decal")
+			or obj:IsA("Texture") then
+
+			pcall(function()
+
+				if DESTROY_TEXTURES then
+					obj:Destroy()
+				else
+					obj.Transparency = 1
+				end
+
+			end)
+
+		elseif obj:IsA("ParticleEmitter")
+			or obj:IsA("Trail")
+			or obj:IsA("Beam")
+			or obj:IsA("Highlight") then
+
+			pcall(function()
+				obj.Enabled = false
+			end)
+
+		end
+
+	end
+
+end
+
+--========================================================--
+-- MAIN OBJECT OPTIMIZER
+--========================================================--
+
+local function optimizeObject(obj)
+
+	-- Jangan sentuh character sendiri
+	if isOwnCharacter(obj) then
+		return
+	end
+
+	--====================================================--
+	-- FISH OBJECT
+	--====================================================--
+
+	if DESTROY_FISH and isFishName(obj.Name) then
+
+		-- Jangan menghancurkan container besar sembarangan.
+		-- Target hanya object visual / item tertentu.
+
+		if obj:IsA("Model")
+			or obj:IsA("BasePart")
+			or obj:IsA("MeshPart")
+			or obj:IsA("Tool") then
+
+			pcall(function()
+				obj:Destroy()
+			end)
+
+			return
+		end
+
+	end
+
+	--====================================================--
+	-- FISHING TOOL
+	--====================================================--
+
+	if DESTROY_FISHING_TOOLS then
+
+		if obj:IsA("Tool") and isFishingName(obj.Name) then
+
+			pcall(function()
+				obj:Destroy()
+			end)
+
+			return
+
+		end
+
+	end
+
+	--====================================================--
+	-- ROD CONSTRAINT
+	--====================================================--
+
+	if obj:IsA("RodConstraint")
+		or obj:IsA("RopeConstraint") then
+
+		pcall(function()
+			obj:Destroy()
+		end)
+
+		return
+
+	end
+
+	--====================================================--
+	-- VFX
+	--====================================================--
+
+	if DISABLE_VFX then
+
+		if obj:IsA("ParticleEmitter")
+			or obj:IsA("Trail")
+			or obj:IsA("Beam")
+			or obj:IsA("Smoke")
+			or obj:IsA("Fire")
+			or obj:IsA("Sparkles")
+			or obj:IsA("Highlight") then
+
+			pcall(function()
+				obj.Enabled = false
+			end)
+
+			return
+
+		end
+
+	end
+
+	--====================================================--
+	-- LIGHT
+	--====================================================--
+
+	if DISABLE_LIGHTS then
+
+		if obj:IsA("PointLight")
+			or obj:IsA("SpotLight")
+			or obj:IsA("SurfaceLight") then
+
+			pcall(function()
+				obj.Enabled = false
+			end)
+
+			return
+
+		end
+
+	end
+
+	--====================================================--
+	-- TEXTURE
+	--====================================================--
+
+	if HIDE_TEXTURES then
+
+		if obj:IsA("Decal")
+			or obj:IsA("Texture") then
+
+			pcall(function()
+
+				if DESTROY_TEXTURES then
+					obj:Destroy()
+				else
+					obj.Transparency = 1
+				end
+
+			end)
+
+			return
+
+		end
+
+		if obj:IsA("SurfaceAppearance") then
+
+			pcall(function()
+				obj.Enabled = false
+			end)
+
+			return
+
+		end
+
+	end
+
+	--====================================================--
+	-- MESH TEXTURE
+	--====================================================--
+
+	if obj:IsA("MeshPart") then
+
+		pcall(function()
+			obj.TextureID = ""
+		end)
+
+	end
+
+	--====================================================--
+	-- WORLD PART
+	--====================================================--
+
+	if obj:IsA("BasePart") then
+
+		pcall(function()
+
+			if DISABLE_SHADOWS then
+				obj.CastShadow = false
+			end
+
+			obj.Reflectance = 0
+			obj.Material = Enum.Material.SmoothPlastic
+
+			if WORLD_INVISIBLE then
+				obj.LocalTransparencyModifier =
+					WORLD_TRANSPARENCY
+			end
+
+		end)
+
+	end
+
+end
+
+--========================================================--
+-- INITIAL WORLD CLEAN
+--========================================================--
+
+task.spawn(function()
+
+	local objects = Workspace:GetDescendants()
+
+	for i, obj in ipairs(objects) do
+
+		pcall(function()
+			optimizeObject(obj)
+		end)
+
+		if i % 300 == 0 then
+			task.wait()
+		end
+
+	end
+
+end)
+
+--========================================================--
+-- CHARACTER SETUP
+--========================================================--
+
+local function setupCharacter(character)
+
+	task.wait(0.5)
+
+	hideCharacter(character)
+
+	character.DescendantAdded:Connect(function(obj)
+
+		task.defer(function()
+
+			if obj:IsA("BasePart") then
+
+				pcall(function()
+					obj.LocalTransparencyModifier = 1
+					obj.CastShadow = false
+				end)
+
+			elseif obj:IsA("ParticleEmitter")
+				or obj:IsA("Trail")
+				or obj:IsA("Beam")
+				or obj:IsA("Highlight") then
+
+				pcall(function()
+					obj.Enabled = false
+				end)
+
+			elseif obj:IsA("Accessory") then
+
+				if REMOVE_ACCESSORIES then
+
+					pcall(function()
+						obj:Destroy()
+					end)
+
+				end
+
+			elseif obj:IsA("Decal")
+				or obj:IsA("Texture") then
+
+				pcall(function()
+					obj:Destroy()
+				end)
+
+			end
+
+		end)
+
+	end)
+
+end
+
+if Player.Character then
+	task.spawn(setupCharacter, Player.Character)
+end
+
+Player.CharacterAdded:Connect(setupCharacter)
+
+--========================================================--
+-- REALTIME WORLD CLEANER
+--========================================================--
+
+Workspace.DescendantAdded:Connect(function(obj)
+
+	task.defer(function()
+
+		pcall(function()
+			optimizeObject(obj)
+		end)
+
+	end)
+
+end)
+
+--========================================================--
+-- FISH POPUP / REWARD CLEANER
+--========================================================--
+
+if HIDE_FISH_POPUPS then
+
+	game.DescendantAdded:Connect(function(obj)
+
+		task.defer(function()
+
+			pcall(function()
+
+				if not isFishPopupName(obj.Name) then
+					return
+				end
+
+				if obj:IsA("ScreenGui")
+					or obj:IsA("BillboardGui") then
+
+					obj.Enabled = false
+					obj:Destroy()
+
+				elseif obj:IsA("TextLabel")
+					or obj:IsA("ImageLabel")
+					or obj:IsA("Frame") then
+
+					obj.Visible = false
+					obj:Destroy()
+
+				end
+
+			end)
+
+		end)
+
+	end)
+
+end
+
+--========================================================--
+-- PERIODIC CHARACTER CLEAN
+--========================================================--
+
+task.spawn(function()
+
+	while task.wait(3) do
+
+		if Player.Character then
+
+			pcall(function()
+				hideCharacter(Player.Character)
+			end)
+
+		end
+
+	end
+
+end)
+
+--========================================================--
+-- MEMORY CLEAN
+--========================================================--
+
+task.spawn(function()
+
+	while task.wait(10) do
+
+		pcall(function()
+			collectgarbage("collect")
+		end)
+
+	end
+
+end)
+
+--========================================================--
+-- DONE
+--========================================================--
+
+print("==============================================")
+print("       ULTRA BLANK + TONG SOP EXTREME")
+print("==============================================")
+print("WORLD              : INVISIBLE")
+print("WORLD TRANSPARENCY : 100%")
+print("VFX                : OFF")
+print("LIGHTS             : OFF")
+print("SHADOWS            : OFF")
+print("TEXTURES           : REMOVED")
+print("MATERIAL           : SMOOTH PLASTIC")
+print("WATER              : INVISIBLE")
+print("CHARACTER          : INVISIBLE")
+print("ACCESSORIES        : REMOVED")
+print("FISH               : REMOVED")
+print("FISH POPUP         : REMOVED")
+print("FISHING TOOLS      : REMOVED")
+print("FPS CAP            : 15")
+print("QUALITY            : LEVEL 01")
+print("MEMORY CLEAN       : ON")
+print("REALTIME CLEANER   : ON")
+print("==============================================")
