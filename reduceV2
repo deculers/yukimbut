@@ -42,7 +42,7 @@ local DESTROY_FISHING_TOOLS = true
 
 local HIDE_FISH_POPUPS = true
 
-local FPS_CAP = 15
+local FPS_CAP = 20
 
 --========================================================--
 -- FPS CAP
@@ -629,7 +629,7 @@ print("ACCESSORIES        : REMOVED")
 print("FISH               : REMOVED")
 print("FISH POPUP         : REMOVED")
 print("FISHING TOOLS      : REMOVED")
-print("FPS CAP            : 15")
+print("FPS CAP            : 20")
 print("QUALITY            : LEVEL 01")
 print("MEMORY CLEAN       : ON")
 print("REALTIME CLEANER   : ON")
